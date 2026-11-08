@@ -17,7 +17,7 @@ import logging
 from styles import CSS, JS, EXAMPLES
 from collections import defaultdict
 
-MESSAGE_LIMIT = 5
+MESSAGE_LIMIT = 15
 session_message_count = defaultdict(int)
 
 load_dotenv(override=True)
