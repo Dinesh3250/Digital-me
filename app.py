@@ -152,7 +152,6 @@ Write as Dinesh Kumar Gummadavelli would — [describe: e.g., "direct, warm, no 
 """
 
 twin_agent = Agent("Digital_twin", instructions=system_prompt, model="gpt-4o-mini", tools=[send_email, contact_dinesh])
-session = SQLiteSession("32")
 async def chat(message, history, request: gr.Request):
     session_id = request.session_hash
 
@@ -166,6 +165,7 @@ async def chat(message, history, request: gr.Request):
     session_message_count[session_id] += 1
 
     with trace("Digital_me"):
+        session = SQLiteSession(session_id, "sessions.db")
         result = await Runner.run(twin_agent, message, context=TwinContext(session_id=session_id), session=session)
     return result.final_output
 
