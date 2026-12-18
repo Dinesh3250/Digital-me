@@ -48,7 +48,7 @@ def load_knowledge_dir(folder: str = "knowledge") -> str:
         parts.append(f"### Source: {source}\n\n{path.read_text(encoding='utf-8')}") #puts a label on each documents text so that the agent knows where it came from and can cite it in its answers
         return "\n\n----\n\n".join(parts) #combines all the docs into a single string with a separator between each document
     
-def build_agent(knowledge : str, tools : list, model : str = "gpt_4o-mini") -> Agent:
+def build_agent(knowledge : str, tools : list, model : str = "gpt-4o-mini") -> Agent:
     return Agent(
         name="Digital_twin",
         instructions=system_prompt.format(knowledge=knowledge),
