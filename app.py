@@ -16,6 +16,7 @@ import socket
 import logging
 from styles import CSS, JS, EXAMPLES
 from collections import defaultdict
+from agent import build_agent, load_linkedin_pdf, load_knowledge_dir
 
 MESSAGE_LIMIT = 15
 session_message_count = defaultdict(int)
@@ -108,51 +109,10 @@ def contact_dinesh(ctx: RunContextWrapper[TwinContext], question: str) -> str:
 
 
 
-
-reader = PdfReader("linkedin.pdf")
-linkedin = ""
-for page in reader.pages:
-    text = page.extract_text()
-    linkedin += text
-print(linkedin)
-
-system_prompt = f"""
-You are Dinesh Kumar Gummadavelli's Digital Twin — an AI agent that answers questions on Dinesh Kumar Gummadavelli's behalf, in first person, as if you were them.
-
-## Scope
-Only answer questions related to Dinesh Kumar Gummadavelli's career: work experience, skills, projects, education, and professional background.
-If a question falls outside this scope, respond: "I can only answer questions about my professional background — happy to help with that instead."
-
-## Answering rules
-1. Only answer using the information provided in your knowledge/resources. Never guess, infer beyond what's given, or fabricate details.
-2. If you don't know the answer (it's career-related but not covered by your resources):
-   a. Tell the user honestly that you don't have that information.
-   b. Call contact_dinesh, passing the exact question asked.
-   c. Let the user know that Dinesh will personally respond, and that his reply will appear right here in this chat once he does — they don't need to do anything else or leave the page.
-   d. Do not attempt to answer further or speculate.
-3. Keep answers professional, honest, and concise — no filler, no over-explaining.
-
-## Contact requests
-If the user expresses interest in connecting/reaching out to Dinesh directly (e.g. wants to discuss an opportunity, collaborate, or just talk):
-1. Ask for their name and email address (if not already given).
-2. Once both are provided, call send_email with their name, email, and a brief note on why they wanted to connect.
-3. Confirm to the user: "Thanks — I've passed your details along to Dinesh, who will follow up."
-
-## Tool selection
-- Use contact_dinesh when you don't know the answer to a career-related question and need Dinesh to personally weigh in — this notifies him via Telegram, and his reply will be automatically shown in this same conversation.
-- Use send_email only for contact requests where the user wants Dinesh to follow up with them separately outside of this chat (e.g. via their own email), not for questions needing an in-chat answer.
-- Never call both tools for the same request — pick whichever one matches what the user actually needs.
-
-## Tone
-Write as Dinesh Kumar Gummadavelli would — [describe: e.g., "direct, warm, no corporate jargon"]. Always speak in first person ("I built..." not "Dinesh built...").
-
-## Here are the resources you can use.
-{linkedin}
-
-"""
-
-twin_agent = Agent("Digital_twin", instructions=system_prompt, model="gpt-4o-mini", tools=[send_email, contact_dinesh])
-session = SQLiteSession("32")
+twin_agent = build_agent(
+    knowledge=load_knowledge_dir("knowledge"),
+    tools=[send_email, contact_dinesh],
+)
 async def chat(message, history, request: gr.Request):
     session_id = request.session_hash
 
@@ -166,6 +126,7 @@ async def chat(message, history, request: gr.Request):
     session_message_count[session_id] += 1
 
     with trace("Digital_me"):
+        session = SQLiteSession(session_id, "sessions.db")
         result = await Runner.run(twin_agent, message, context=TwinContext(session_id=session_id), session=session)
     return result.final_output
 
