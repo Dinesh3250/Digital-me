@@ -9,3 +9,9 @@ wheels/
 # Virtual environments
 .venv
 .env
+
+#knowledge files
+knowledge/
+resume.pdf
+llm_based_bug_debug.pdf
+Social_Distance_Monitoring_paper.pdf
