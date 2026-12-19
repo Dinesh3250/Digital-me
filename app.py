@@ -110,7 +110,7 @@ def contact_dinesh(ctx: RunContextWrapper[TwinContext], question: str) -> str:
 
 
 twin_agent = build_agent(
-    knowledge=load_knowledge_dir("knowledge"),
+    knowledge=load_linkedin_pdf("linkedin.pdf"),
     tools=[send_email, contact_dinesh],
 )
 async def chat(message, history, request: gr.Request):
